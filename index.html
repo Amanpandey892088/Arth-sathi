@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArthSathi — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- GOAL MODAL -->
+<div class="modal-overlay" id="goalModal" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr"><h3>➕ Add New Goal</h3><button class="modal-close" onclick="closeGoalModal()">✕</button></div>
+    <div class="modal-body-inner">
+      <div class="form-group"><label class="form-label">Goal Name</label>
+        <input class="form-input" id="goalName" placeholder="e.g. Home Down Payment"/></div>
+      <div class="form-group"><label class="form-label">Target Amount (₹)</label>
+        <input class="form-input" id="goalTarget" type="number" placeholder="e.g. 500000"/></div>
+      <div class="form-group"><label class="form-label">Current Savings (₹)</label>
+        <input class="form-input" id="goalCurrent" type="number" placeholder="e.g. 50000"/></div>
+      <div class="form-group"><label class="form-label">Target Date</label>
+        <input class="form-input" id="goalDate" type="date"/></div>
+      <div class="form-group"><label class="form-label">Goal Emoji</label>
+        <div class="emoji-picker" id="emojiPicker">
+          🏠 🚗 ✈️ 💍 🎓 🏖️ 📱 💻 🛡️ 💡 🏋️ 🎸
+        </div>
+        <input class="form-input" id="goalEmoji" placeholder="🏠" maxlength="2" style="margin-top:6px"/>
+      </div>
+      <button class="btn-primary" onclick="saveGoal()">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- BUDGET MODAL -->
+<div class="modal-overlay" id="budgetModal" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr"><h3>💰 Budget Tracker</h3><button class="modal-close" onclick="closeBudgetModal()">✕</button></div>
+    <div class="modal-body-inner">
+      <div id="budgetList"></div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px">
+        <h4 style="font-size:0.82rem;margin-bottom:10px;color:var(--text-dim)">Add Expense</h4>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Category</label>
+            <input class="form-input" id="expCat" placeholder="e.g. Food"/></div>
+          <div class="form-group"><label class="form-label">Amount (₹)</label>
+            <input class="form-input" id="expAmt" type="number" placeholder="3000"/></div>
+        </div>
+        <button class="btn-primary" style="margin-top:4px" onclick="addExpense()">Add Expense</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIP CALCULATOR MODAL -->
+<div class="modal-overlay" id="sipModal" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr"><h3>🧮 SIP Calculator</h3><button class="modal-close" onclick="document.getElementById('sipModal').style.display='none'">✕</button></div>
+    <div class="modal-body-inner">
+      <div class="form-group"><label class="form-label">Monthly SIP Amount (₹)</label>
+        <input class="form-input" id="sipAmt" type="number" placeholder="5000" oninput="calcSIP()"/></div>
+      <div class="form-group"><label class="form-label">Expected Annual Return (%)</label>
+        <input class="form-input" id="sipRate" type="number" placeholder="12" oninput="calcSIP()"/></div>
+      <div class="form-group"><label class="form-label">Time Period (years)</label>
+        <input class="form-input" id="sipYears" type="number" placeholder="10" oninput="calcSIP()"/></div>
+      <div id="sipResult" class="sip-result" style="display:none">
+        <div class="sip-row"><span>Total Invested</span><strong id="sipInvested"></strong></div>
+        <div class="sip-row"><span>Estimated Returns</span><strong style="color:var(--green)" id="sipReturns"></strong></div>
+        <div class="sip-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
+          <span>Maturity Value</span><strong style="color:var(--amber);font-size:1.1rem" id="sipTotal"></strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAX CALCULATOR MODAL -->
+<div class="modal-overlay" id="taxModal" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr"><h3>📊 Tax Calculator</h3><button class="modal-close" onclick="document.getElementById('taxModal').style.display='none'">✕</button></div>
+    <div class="modal-body-inner">
+      <div class="form-group"><label class="form-label">Annual Income (₹)</label>
+        <input class="form-input" id="taxIncome" type="number" placeholder="600000" oninput="calcTax()"/></div>
+      <div class="form-group"><label class="form-label">80C Deductions (₹)</label>
+        <input class="form-input" id="tax80c" type="number" placeholder="150000" oninput="calcTax()"/></div>
+      <div id="taxResult" class="sip-result" style="display:none">
+        <div class="sip-row"><span>Old Regime Tax</span><strong id="taxOld"></strong></div>
+        <div class="sip-row"><span>New Regime Tax</span><strong id="taxNew"></strong></div>
+        <div class="sip-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
+          <span>Better Option</span><strong style="color:var(--green)" id="taxBetter"></strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMI CALCULATOR MODAL -->
+<div class="modal-overlay" id="emiModal" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr"><h3>🏦 EMI Calculator</h3><button class="modal-close" onclick="document.getElementById('emiModal').style.display='none'">✕</button></div>
+    <div class="modal-body-inner">
+      <div class="form-group"><label class="form-label">Loan Amount (₹)</label>
+        <input class="form-input" id="loanAmt" type="number" placeholder="1000000" oninput="calcEMI()"/></div>
+      <div class="form-group"><label class="form-label">Annual Interest Rate (%)</label>
+        <input class="form-input" id="loanRate" type="number" placeholder="8.5" oninput="calcEMI()"/></div>
+      <div class="form-group"><label class="form-label">Loan Tenure (years)</label>
+        <input class="form-input" id="loanYears" type="number" placeholder="20" oninput="calcEMI()"/></div>
+      <div id="emiResult" class="sip-result" style="display:none">
+        <div class="sip-row"><span>Monthly EMI</span><strong style="color:var(--amber);font-size:1.1rem" id="emiAmt"></strong></div>
+        <div class="sip-row"><span>Total Amount Paid</span><strong id="emiTotal"></strong></div>
+        <div class="sip-row"><span>Total Interest</span><strong style="color:var(--red)" id="emiInterest"></strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="mainApp">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon">₹</div>
+      Arth<span>Sathi</span>
+    </div>
+    <div class="topbar-center">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="Ask anything — 'How to save tax?' 'What is SIP?'" onkeydown="if(event.key==='Enter')searchToChat(this.value)"/>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="score-badge">
+        <div class="score-dot"></div>
+        Score: <strong id="healthScore" style="color:var(--green)">68</strong>/100
+      </div>
+      <div class="notification-btn" onclick="toggleNotifications()" id="notifBtn">🔔
+        <div class="notif-badge">2</div>
+      </div>
+      <div class="notif-dropdown" id="notifDropdown" style="display:none">
+        <div class="notif-item">⚡ Your emergency fund is below 3 months</div>
+        <div class="notif-item">📈 Nifty up 0.84% today — good day for SIP</div>
+      </div>
+      <div class="avatar" id="userAvatar" onclick="toggleProfileMenu()">P</div>
+      <div class="profile-menu" id="profileMenu" style="display:none">
+        <div class="profile-menu-name" id="profileMenuName">Priya Sharma</div>
+        <div class="profile-menu-email" id="profileMenuEmail">demo@arthsathi.in</div>
+        <hr style="border-color:var(--border);margin:8px 0">
+        <div class="profile-menu-item" onclick="window.location.href='login.html'">⚙️ Settings</div>
+        <div class="profile-menu-item" style="color:var(--red)" onclick="logout()">🚪 Logout</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">Main</div>
+    <div class="nav-item active" onclick="setView('mentor', this)">
+      <span class="nav-icon">💬</span> AI Mentor
+    </div>
+    <div class="nav-item" onclick="setView('dashboard', this)">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="setView('goals', this)">
+      <span class="nav-icon">🎯</span> Goals
+      <span class="nav-badge" id="goalBadge">0</span>
+    </div>
+    <div class="nav-item" onclick="openBudgetModal()">
+      <span class="nav-icon">💰</span> Budget Tracker
+    </div>
+    <div class="nav-item" onclick="setView('investments', this)">
+      <span class="nav-icon">📈</span> Investments
+    </div>
+
+    <div class="sidebar-section">Tools</div>
+    <div class="nav-item" onclick="document.getElementById('sipModal').style.display='flex'">
+      <span class="nav-icon">🧮</span> SIP Calculator
+    </div>
+    <div class="nav-item" onclick="document.getElementById('emiModal').style.display='flex'">
+      <span class="nav-icon">🏦</span> EMI Calculator
+    </div>
+    <div class="nav-item" onclick="document.getElementById('taxModal').style.display='flex'">
+      <span class="nav-icon">📊</span> Tax Calculator
+    </div>
+
+    <div class="sidebar-profile">
+      <div class="profile-card">
+        <div class="profile-name" id="sidebarName">Priya S.</div>
+        <div class="profile-sub" id="sidebarSub">Mumbai · IT Professional</div>
+        <div class="health-bar-wrap">
+          <div class="health-bar" id="healthBar"></div>
+        </div>
+        <div class="health-label">
+          <span>Finance Score</span>
+          <span style="color:var(--green)" id="healthPct">68%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="mainContent">
+
+    <!-- ── MENTOR VIEW ── -->
+    <div id="view-mentor">
+      <div class="greeting">
+        <div>
+          <h1>Good <span id="timeOfDay">morning</span>, <span id="greetName">Priya</span> 👋</h1>
+          <p class="greeting-sub" id="greetSub">Loading your financial snapshot...</p>
+        </div>
+        <div class="date-chip" id="dateChip"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-label">Monthly Savings</div>
+          <div class="stat-value" id="statSavings">₹—</div>
+          <div class="stat-change up" id="statSavingsSub">Calculating...</div>
+          <div class="mini-chart"><svg viewBox="0 0 120 40" preserveAspectRatio="none"><polyline points="0,35 20,28 40,32 60,20 80,15 100,10 120,6" fill="none" stroke="var(--green)" stroke-width="2" opacity="0.6"/><polygon points="0,35 20,28 40,32 60,20 80,15 100,10 120,6 120,40 0,40" fill="var(--green)" opacity="0.07"/></svg></div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">SIP Portfolio</div>
+          <div class="stat-value">₹1.24L</div>
+          <div class="stat-change up">↑ 18.4% XIRR</div>
+          <div class="mini-chart"><svg viewBox="0 0 120 40" preserveAspectRatio="none"><polyline points="0,38 20,35 40,30 60,22 80,18 100,12 120,8" fill="none" stroke="var(--amber)" stroke-width="2" opacity="0.6"/><polygon points="0,38 20,35 40,30 60,22 80,18 100,12 120,8 120,40 0,40" fill="var(--amber)" opacity="0.06"/></svg></div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Monthly Spend</div>
+          <div class="stat-value" id="statSpend">₹—</div>
+          <div class="stat-change" id="statSpendSub">Calculating...</div>
+          <div class="mini-chart"><svg viewBox="0 0 120 40" preserveAspectRatio="none"><polyline points="0,20 20,18 40,25 60,22 80,28 100,24 120,30" fill="none" stroke="var(--red)" stroke-width="2" opacity="0.6"/><polygon points="0,20 20,18 40,25 60,22 80,28 100,24 120,30 120,40 0,40" fill="var(--red)" opacity="0.05"/></svg></div>
+        </div>
+      </div>
+
+      <div class="insight-row">
+        <div class="insight-pill"><span class="insight-icon">⚡</span><span class="insight-text"><strong>Emergency Fund</strong>Only 2.1 months covered</span></div>
+        <div class="insight-pill"><span class="insight-icon">🏠</span><span class="insight-text"><strong>Home Goal</strong>On track for 2029</span></div>
+        <div class="insight-pill"><span class="insight-icon">🛡️</span><span class="insight-text"><strong>Tax Saved</strong>₹18,000 this year</span></div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="chat-section">
+        <div class="chat-header">
+          <div class="ai-avatar-wrap">
+            <div class="ai-avatar">🤖</div>
+          </div>
+          <div class="chat-header-info">
+            <h3>ArthSathi AI</h3>
+            <p>Powered by Claude · Hindi &amp; English · Your data stays private</p>
+          </div>
+          <button class="clear-chat-btn" onclick="clearChat()">🗑 Clear</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="quick-replies" id="quickReplies">
+          <div class="quick-reply" onclick="sendQuick('Yes, where should I invest ₹8,000?')">📈 Where to invest ₹8k?</div>
+          <div class="quick-reply" onclick="sendQuick('Help me plan for retirement at 55')">🏖️ Plan my retirement</div>
+          <div class="quick-reply" onclick="sendQuick('How do I save tax under 80C? Give specific options')">💡 Save tax under 80C</div>
+          <div class="quick-reply" onclick="sendQuick('Explain SIP to me in simple terms with an example')">🤔 What is SIP?</div>
+          <div class="quick-reply" onclick="sendQuick('What is the difference between term insurance and LIC policy?')">🛡️ Term vs LIC?</div>
+          <div class="quick-reply" onclick="sendQuick('How much emergency fund do I need?')">⚡ Emergency fund?</div>
+        </div>
+
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="chatInput" placeholder="Ask me anything — budgeting, SIP, home loan, tax saving, mutual funds..." rows="1"
+            onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <span id="sendIcon">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD VIEW ── -->
+    <div id="view-dashboard" style="display:none">
+      <div class="greeting"><div><h1>My <span>Dashboard</span></h1><p class="greeting-sub">Your complete financial picture</p></div></div>
+      <div class="dash-cards">
+        <div class="dash-big-card">
+          <h3 class="dash-section">💼 Net Worth Tracker</h3>
+          <div class="nw-row">
+            <div class="nw-item green"><span>Assets</span><strong>₹2,84,000</strong></div>
+            <div class="nw-item red"><span>Liabilities</span><strong>₹0</strong></div>
+            <div class="nw-item amber"><span>Net Worth</span><strong>₹2,84,000</strong></div>
+          </div>
+          <div class="progress-list">
+            <div class="progress-item"><span>Savings A/C</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:42%;background:var(--green)"></div></div><span>₹1.2L</span></div>
+            <div class="progress-item"><span>SIP / MF</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:44%;background:var(--amber)"></div></div><span>₹1.24L</span></div>
+            <div class="progress-item"><span>Gold / FD</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:14%;background:#e040fb"></div></div><span>₹40K</span></div>
+          </div>
+        </div>
+        <div class="dash-big-card">
+          <h3 class="dash-section">📊 Spending Breakdown</h3>
+          <div class="spend-list">
+            <div class="spend-row"><span>🏠 Rent</span><span>₹12,000</span><div class="spend-bar" style="width:38%"></div></div>
+            <div class="spend-row"><span>🍔 Food</span><span>₹6,400</span><div class="spend-bar" style="width:20%"></div></div>
+            <div class="spend-row"><span>🚗 Transport</span><span>₹3,200</span><div class="spend-bar" style="width:10%"></div></div>
+            <div class="spend-row"><span>📱 Subscriptions</span><span>₹1,800</span><div class="spend-bar" style="width:6%"></div></div>
+            <div class="spend-row"><span>👗 Shopping</span><span>₹4,200</span><div class="spend-bar" style="width:13%"></div></div>
+            <div class="spend-row"><span>💊 Health</span><span>₹2,000</span><div class="spend-bar" style="width:6%"></div></div>
+            <div class="spend-row"><span>🎉 Others</span><span>₹2,000</span><div class="spend-bar" style="width:6%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GOALS VIEW ── -->
+    <div id="view-goals" style="display:none">
+      <div class="greeting">
+        <div><h1>My <span>Goals</span> 🎯</h1><p class="greeting-sub">Track and achieve your financial dreams</p></div>
+        <button class="btn-add" onclick="openGoalModal()">+ Add Goal</button>
+      </div>
+      <div id="goalsGrid" class="goals-grid-main"></div>
+      <div id="noGoals" class="no-goals" style="display:none">
+        <div style="font-size:3rem">🎯</div>
+        <p>No goals yet. Add your first financial goal!</p>
+        <button class="btn-add" onclick="openGoalModal()">+ Add Goal</button>
+      </div>
+    </div>
+
+    <!-- ── INVESTMENTS VIEW ── -->
+    <div id="view-investments" style="display:none">
+      <div class="greeting"><div><h1>My <span>Investments</span> 📈</h1><p class="greeting-sub">Your portfolio overview</p></div></div>
+      <div class="invest-grid">
+        <div class="invest-card">
+          <div class="invest-header"><span>HDFC Flexi Cap Fund</span><span class="invest-type">Equity MF</span></div>
+          <div class="invest-amounts">
+            <div><span class="invest-lbl">Invested</span><strong>₹60,000</strong></div>
+            <div><span class="invest-lbl">Current</span><strong style="color:var(--green)">₹74,200</strong></div>
+            <div><span class="invest-lbl">Returns</span><strong style="color:var(--green)">+23.7%</strong></div>
+          </div>
+        </div>
+        <div class="invest-card">
+          <div class="invest-header"><span>Axis ELSS Tax Saver</span><span class="invest-type">ELSS</span></div>
+          <div class="invest-amounts">
+            <div><span class="invest-lbl">Invested</span><strong>₹36,000</strong></div>
+            <div><span class="invest-lbl">Current</span><strong style="color:var(--green)">₹42,800</strong></div>
+            <div><span class="invest-lbl">Returns</span><strong style="color:var(--green)">+18.9%</strong></div>
+          </div>
+        </div>
+        <div class="invest-card">
+          <div class="invest-header"><span>SBI Nifty 50 Index</span><span class="invest-type">Index Fund</span></div>
+          <div class="invest-amounts">
+            <div><span class="invest-lbl">Invested</span><strong>₹24,000</strong></div>
+            <div><span class="invest-lbl">Current</span><strong style="color:var(--green)">₹27,200</strong></div>
+            <div><span class="invest-lbl">Returns</span><strong style="color:var(--green)">+13.3%</strong></div>
+          </div>
+        </div>
+        <div class="invest-card">
+          <div class="invest-header"><span>PPF Account</span><span class="invest-type">Debt / Tax-free</span></div>
+          <div class="invest-amounts">
+            <div><span class="invest-lbl">Invested</span><strong>₹80,000</strong></div>
+            <div><span class="invest-lbl">Current</span><strong style="color:var(--green)">₹88,400</strong></div>
+            <div><span class="invest-lbl">Returns</span><strong style="color:var(--green)">+7.1%</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div>
+      <div class="panel-section-title">🎯 My Goals</div>
+      <div id="rightPanelGoals">
+        <div class="empty-goals-msg" style="font-size:0.78rem;color:var(--text-muted);text-align:center;padding:16px 0">
+          No goals yet.<br><button class="link-btn" onclick="openGoalModal()">+ Add your first goal</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nudge-card">
+      <div class="nudge-title">⚡ Smart Nudge</div>
+      <div class="nudge-body" id="nudgeBody">You spend ₹3,200/month on dining. Cutting it by 25% adds <strong style="color:var(--green)">₹9,600/year</strong> to your home fund automatically.</div>
+      <div class="nudge-action" onclick="sendQuick('Help me reduce my dining expenses and create a budget')">Ask AI for help →</div>
+    </div>
+
+    <div>
+      <div class="panel-section-title">📡 Market Pulse</div>
+      <div class="market-item"><div><div class="market-name">Nifty 50</div><div class="market-val">22,340.15</div></div><div class="market-change up">+0.84%</div></div>
+      <div class="market-item"><div><div class="market-name">Sensex</div><div class="market-val">73,651.40</div></div><div class="market-change up">+0.72%</div></div>
+      <div class="market-item"><div><div class="market-name">Gold (10g)</div><div class="market-val">₹72,480</div></div><div class="market-change down">−0.21%</div></div>
+      <div class="market-item"><div><div class="market-name">USD/INR</div><div class="market-val">83.42</div></div><div class="market-change up">+0.05%</div></div>
+    </div>
+
+    <div>
+      <div class="panel-section-title">🧮 Quick Tools</div>
+      <div class="tools-grid">
+        <div class="tool-btn" onclick="document.getElementById('sipModal').style.display='flex'">🧮<span>SIP Calc</span></div>
+        <div class="tool-btn" onclick="document.getElementById('emiModal').style.display='flex'">🏦<span>EMI Calc</span></div>
+        <div class="tool-btn" onclick="document.getElementById('taxModal').style.display='flex'">📊<span>Tax Calc</span></div>
+        <div class="tool-btn" onclick="sendQuick('Create a 3-month savings plan for me based on my income')">📋<span>Savings Plan</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

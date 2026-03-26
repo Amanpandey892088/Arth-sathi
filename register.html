@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArthSathi — Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+<div class="auth-bg">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="noise"></div>
+</div>
+
+<div class="auth-split">
+  <!-- LEFT -->
+  <div class="auth-left">
+    <div class="brand">
+      <div class="logo-icon">₹</div>
+      <span class="logo-text">Arth<em>Sathi</em></span>
+    </div>
+    <div class="hero-copy">
+      <h1>Start your<br>wealth journey</h1>
+      <p>Join 10,000+ Indians who plan their finances with ArthSathi — completely free, forever.</p>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item"><span class="feature-check">✓</span> Personalised AI financial advice</div>
+      <div class="feature-item"><span class="feature-check">✓</span> Goal tracking &amp; SIP planning</div>
+      <div class="feature-item"><span class="feature-check">✓</span> Tax saving calculator (80C, 80D)</div>
+      <div class="feature-item"><span class="feature-check">✓</span> Hindi + English support</div>
+      <div class="feature-item"><span class="feature-check">✓</span> No hidden charges — ever</div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="auth-right">
+    <div class="auth-card" style="max-width:480px">
+      <div class="auth-tabs">
+        <a href="login.html" class="auth-tab">Sign In</a>
+        <a href="register.html" class="auth-tab active">Register</a>
+      </div>
+
+      <!-- STEP INDICATOR -->
+      <div class="reg-steps">
+        <div class="reg-step active" id="step-dot-0">1</div>
+        <div class="reg-line"></div>
+        <div class="reg-step" id="step-dot-1">2</div>
+        <div class="reg-line"></div>
+        <div class="reg-step" id="step-dot-2">3</div>
+      </div>
+      <div class="reg-step-labels">
+        <span id="lbl-0" class="active-lbl">Account</span>
+        <span id="lbl-1">Profile</span>
+        <span id="lbl-2">Goals</span>
+      </div>
+
+      <div id="alertBox" class="alert" style="display:none"></div>
+
+      <!-- STEP 1 -->
+      <div class="reg-panel" id="panel-0">
+        <h2 class="card-title">Create your account</h2>
+        <p class="card-sub">Free forever · No credit card needed</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First name</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" class="form-input" id="firstName" placeholder="Priya"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last name</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" class="form-input" id="lastName" placeholder="Sharma"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" class="form-input" id="regEmail" placeholder="priya@example.com"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mobile number</label>
+          <div class="input-wrap">
+            <span class="input-icon">📱</span>
+            <span class="prefix">+91</span>
+            <input type="tel" class="form-input" id="mobile" placeholder="9876543210" style="padding-left:48px" maxlength="10"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" class="form-input" id="regPassword" placeholder="Min 8 characters"/>
+            <button class="toggle-eye" onclick="togglePwd('regPassword', this)" type="button">👁</button>
+          </div>
+          <div class="pwd-strength" id="pwdStrength" style="display:none">
+            <div class="pwd-bar-wrap"><div class="pwd-bar" id="pwdBar"></div></div>
+            <span id="pwdLabel"></span>
+          </div>
+        </div>
+
+        <label class="checkbox-label" style="margin-bottom:14px">
+          <input type="checkbox" id="terms"/>
+          <span class="checkbox-custom"></span>
+          I agree to the <a href="#" style="color:var(--green)">Terms of Service</a> &amp; <a href="#" style="color:var(--green)">Privacy Policy</a>
+        </label>
+
+        <button class="btn-primary" onclick="goToStep(1)">Continue →</button>
+        <p class="auth-footer">Already registered? <a href="login.html">Sign in</a></p>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="reg-panel" id="panel-1" style="display:none">
+        <h2 class="card-title">Tell us about you 💼</h2>
+        <p class="card-sub">We personalise advice based on your profile</p>
+
+        <div class="form-group">
+          <label class="form-label">Monthly take-home income (₹)</label>
+          <div class="input-wrap">
+            <span class="input-icon">💰</span>
+            <input type="number" class="form-input" id="income" placeholder="e.g. 45000"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <div class="input-wrap">
+            <span class="input-icon">🏙️</span>
+            <input type="text" class="form-input" id="city" placeholder="e.g. Mumbai, Delhi, Bengaluru"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Profession</label>
+          <div class="select-wrap">
+            <select class="form-input" id="profession">
+              <option value="">Select profession</option>
+              <option>IT / Software</option>
+              <option>Government Employee</option>
+              <option>Business Owner</option>
+              <option>Teacher / Education</option>
+              <option>Healthcare</option>
+              <option>Finance / Banking</option>
+              <option>Manufacturing</option>
+              <option>Student</option>
+              <option>Homemaker</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Investment experience</label>
+          <div class="option-grid">
+            <button class="option-btn selected" data-group="exp" onclick="selectOpt(this)">🌱 Beginner</button>
+            <button class="option-btn" data-group="exp" onclick="selectOpt(this)">📘 Some exp.</button>
+            <button class="option-btn" data-group="exp" onclick="selectOpt(this)">📈 Intermediate</button>
+            <button class="option-btn" data-group="exp" onclick="selectOpt(this)">🏦 Expert</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goToStep(0)">← Back</button>
+          <button class="btn-primary" onclick="goToStep(2)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="reg-panel" id="panel-2" style="display:none">
+        <h2 class="card-title">Your financial goals 🎯</h2>
+        <p class="card-sub">Select all that apply — we'll build a plan around them</p>
+
+        <div class="goals-grid">
+          <div class="goal-chip" onclick="toggleGoal(this)" data-goal="home">🏠<br>Buy a Home</div>
+          <div class="goal-chip selected" onclick="toggleGoal(this)" data-goal="emergency">🛡️<br>Emergency Fund</div>
+          <div class="goal-chip" onclick="toggleGoal(this)" data-goal="education">🎓<br>Child Education</div>
+          <div class="goal-chip" onclick="toggleGoal(this)" data-goal="retirement">🏖️<br>Retirement</div>
+          <div class="goal-chip" onclick="toggleGoal(this)" data-goal="travel">✈️<br>Travel</div>
+          <div class="goal-chip" onclick="toggleGoal(this)" data-goal="car">🚗<br>Buy a Car</div>
+          <div class="goal-chip" onclick="toggleGoal(this)" data-goal="wedding">💍<br>Wedding</div>
+          <div class="goal-chip" onclick="toggleGoal(this)" data-goal="tax">💡<br>Save Tax</div>
+        </div>
+
+        <div class="form-group" style="margin-top:16px">
+          <label class="form-label">Risk appetite</label>
+          <div class="option-grid">
+            <button class="option-btn" data-group="risk" onclick="selectOpt(this)">🛡️ Conservative</button>
+            <button class="option-btn selected" data-group="risk" onclick="selectOpt(this)">⚖️ Moderate</button>
+            <button class="option-btn" data-group="risk" onclick="selectOpt(this)">🔥 Aggressive</button>
+            <button class="option-btn" data-group="risk" onclick="selectOpt(this)">🎲 Very High</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:20px">
+          <button class="btn-secondary" onclick="goToStep(1)">← Back</button>
+          <button class="btn-primary" id="registerBtn" onclick="handleRegister()">
+            <span id="regBtnText">Create Account 🚀</span>
+            <span id="regSpinner" class="spinner" style="display:none"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+let currentStep = 0;
+
+function goToStep(step) {
+  if (step === 1) {
+    const fn = document.getElementById('firstName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pwd = document.getElementById('regPassword').value;
+    const terms = document.getElementById('terms').checked;
+    if (!fn || !email || !pwd) { showAlert('Please fill in all required fields.', 'error'); return; }
+    if (!isValidEmail(email)) { showAlert('Please enter a valid email.', 'error'); return; }
+    if (pwd.length < 8) { showAlert('Password must be at least 8 characters.', 'error'); return; }
+    if (!terms) { showAlert('Please accept the Terms of Service.', 'error'); return; }
+    const users = JSON.parse(localStorage.getItem('arthsathi_users') || '[]');
+    if (users.find(u => u.email === email)) { showAlert('This email is already registered. Please login.', 'error'); return; }
+  }
+  if (step === 2) {
+    const income = document.getElementById('income').value;
+    if (!income || income < 1000) { showAlert('Please enter a valid monthly income.', 'error'); return; }
+  }
+
+  document.getElementById('panel-' + currentStep).style.display = 'none';
+  currentStep = step;
+  document.getElementById('panel-' + currentStep).style.display = 'block';
+
+  for (let i = 0; i < 3; i++) {
+    const dot = document.getElementById('step-dot-' + i);
+    const lbl = document.getElementById('lbl-' + i);
+    dot.classList.toggle('active', i <= currentStep);
+    dot.classList.toggle('done', i < currentStep);
+    lbl.classList.toggle('active-lbl', i === currentStep);
+  }
+  hideAlert();
+}
+
+function toggleGoal(el) { el.classList.toggle('selected'); }
+
+function handleRegister() {
+  const goals = [...document.querySelectorAll('.goal-chip.selected')].map(g => g.dataset.goal);
+  const exp = document.querySelector('.option-btn.selected[data-group="exp"]')?.textContent || 'Beginner';
+  const risk = document.querySelector('.option-btn.selected[data-group="risk"]')?.textContent || 'Moderate';
+
+  setLoading('registerBtn', 'regBtnText', 'regSpinner', true);
+
+  setTimeout(() => {
+    const users = JSON.parse(localStorage.getItem('arthsathi_users') || '[]');
+    const id = 'user_' + Date.now();
+    const user = {
+      id, name: document.getElementById('firstName').value + ' ' + document.getElementById('lastName').value,
+      email: document.getElementById('regEmail').value,
+      mobile: document.getElementById('mobile').value,
+      password: btoa(document.getElementById('regPassword').value),
+      income: parseInt(document.getElementById('income').value),
+      city: document.getElementById('city').value,
+      profession: document.getElementById('profession').value,
+      experience: exp, risk, goals,
+      joinedAt: Date.now()
+    };
+    users.push(user);
+    localStorage.setItem('arthsathi_users', JSON.stringify(users));
+    localStorage.setItem('arthsathi_session', JSON.stringify({
+      id: user.id, name: user.name, email: user.email, loggedIn: true, loginTime: Date.now()
+    }));
+    showAlert('Account created! Welcome to ArthSathi 🎉', 'success');
+    setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+  }, 1400);
+}
+
+// Password strength meter
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('regPassword')?.addEventListener('input', function() {
+    const v = this.value;
+    const el = document.getElementById('pwdStrength');
+    const bar = document.getElementById('pwdBar');
+    const lbl = document.getElementById('pwdLabel');
+    if (!v) { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    let score = 0;
+    if (v.length >= 8) score++;
+    if (/[A-Z]/.test(v)) score++;
+    if (/[0-9]/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const levels = [['Weak','#ff5252',25], ['Fair','#ffd740',50], ['Good','#00bcd4',75], ['Strong','#00e676',100]];
+    const [text, color, pct] = levels[Math.max(0, score-1)];
+    bar.style.width = pct + '%'; bar.style.background = color;
+    lbl.textContent = text; lbl.style.color = color;
+  });
+});
+</script>
+</body>
+</html>
